@@ -16,7 +16,7 @@ __metadata:
     schemastery: "npm:3.18.0"
     typescript: "npm:6.0.2"
   peerDependencies:
-    "@auto-mas/plugin-sdk": 0.1.0
+    "@auto-mas/plugin-sdk": ~0.1.0
   languageName: unknown
   linkType: soft
 
