@@ -1,0 +1,61 @@
+{
+  "name": "@auto-mas/auto-mas-plugin-notification-webhook",
+  "version": "0.2.3",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "mas-development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "auto-mas-plugin"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "AUTO-MAS notifications Cordis component",
+  "mas": {
+    "hidden": false,
+    "category": "notification",
+    "description": {
+      "zh": "通过 HTTP Webhook 推送任务与社区事件",
+      "en": "Send task and community events to an HTTP webhook"
+    }
+  },
+  "autoMas": {
+    "id": "notifications",
+    "abi": 1,
+    "hostDependencies": {
+      "cordis": "4.0.0-rc.13",
+      "jsonc-parser": "3.3.1",
+      "schemastery": "3.18.0",
+      "@auto-mas/plugin-sdk": "0.1.0"
+    }
+  },
+  "peerDependencies": {
+    "@auto-mas/plugin-sdk": "0.1.0"
+  },
+  "packageManager": "yarn@4.14.1",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node build.mjs"
+  },
+  "devDependencies": {
+    "@auto-mas/plugin-sdk": "0.1.0",
+    "@types/node": "24.19.2",
+    "cordis": "4.0.0-rc.13",
+    "jsonc-parser": "3.3.1",
+    "schemastery": "3.18.0",
+    "typescript": "6.0.2"
+  }
+}
