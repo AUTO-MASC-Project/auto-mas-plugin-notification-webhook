@@ -1,0 +1,48 @@
+name: 发布到 npm
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: 核对版本标签
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "版本标签 $GITHUB_REF_NAME 与 package.json 中的 $version 不一致" >&2
+            exit 1
+          fi
+
+      - name: 安装依赖
+        run: |
+          if [[ -f yarn.lock ]]; then
+            corepack yarn install --immutable
+          elif [[ -f package-lock.json ]]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: 发布插件
+        run: |
+          if ! node -e "process.exit(require('./package.json').repository ? 0 : 1)"; then
+            npm pkg set "repository.type=git" "repository.url=git+https://github.com/$GITHUB_REPOSITORY.git"
+          fi
+          tag=latest
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then tag=next; fi
+          npm publish --access public --tag "$tag"
