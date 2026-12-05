@@ -1,5 +1,9 @@
 {
   "name": "@auto-mas/auto-mas-plugin-notification-webhook",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AUTO-MASC-Project/auto-mas-plugin-notification-webhook.git"
+  },
   "version": "0.2.3",
   "license": "AGPL-3.0-only",
   "type": "module",
