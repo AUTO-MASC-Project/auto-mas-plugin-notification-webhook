@@ -52,8 +52,9 @@ export async function notifications(ctx: Context, dataDir: string) {
     }
   }
 
-  notifications.register(ctx, { id: 'notifications', label: 'Webhook 通知', events: ['task', 'community'], async send(message, signal, targetId) {
-    const targets = store.list<Target>('notifications').filter(target => message.type === 'test'
+  notifications.register(ctx, { id: 'notifications', label: 'Webhook 通知', events: ['task', 'community'], routable: true, async send(message, signal, targetId) {
+    // A named target (tests, or an account's own recipient) is used alone, even if it is switched off for the shared fan-out.
+    const targets = store.list<Target>('notifications').filter(target => message.type === 'test' || targetId
       ? target.id === targetId : target.enabled && (!target.failureOnly || message.failed)
         && (message.type !== 'community' || target.community))
     if (!targets.length) return 'skipped'
@@ -61,7 +62,7 @@ export async function notifications(ctx: Context, dataDir: string) {
     const failed = outcomes.filter(outcome => outcome.status === 'rejected').length
     if (failed) throw new NotificationError(`${failed} 个 Webhook 发送失败`)
     return 'sent'
-  } })
+  } } as Parameters<NotificationService['register']>[1])
   const components: Component[] = [
     { type: 'table', title: 'Webhook 通知', query: 'notifications.list', columns: [
       { key: 'name', label: '名称' }, { key: 'enabled', label: '启用', toggle: 'notifications.toggle' },
