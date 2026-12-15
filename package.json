@@ -4,7 +4,7 @@
     "type": "git",
     "url": "git+https://github.com/AUTO-MASC-Project/auto-mas-plugin-notification-webhook.git"
   },
-  "version": "0.2.4",
+  "version": "0.2.5",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./dist/index.js",
