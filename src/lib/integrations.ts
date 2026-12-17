@@ -3,11 +3,18 @@ import { type Context } from 'cordis'
 import { Store, type Row } from '@auto-mas/plugin-sdk/server/storage'
 import type { SettingsService } from '@auto-mas/plugin-sdk/server/settings'
 import { type Component, type Input, UiRegistry } from '@auto-mas/plugin-sdk/server/ui'
-import { deliveryError, NotificationError, type NotificationService } from '@auto-mas/plugin-sdk/server/notifications/service'
+import { deliveryError, NotificationError, type NotificationChannel, type NotificationService, type OutgoingNotification } from '@auto-mas/plugin-sdk/server/notifications/service'
 import { CredentialVault, type EncryptedCredential } from '@auto-mas/plugin-sdk/server/community/vault'
 
-type Target = Row & { name: string; url?: string; secret?: EncryptedCredential; enabled: boolean; failureOnly?: boolean; community?: boolean }
+type Target = Row & { name: string; secret?: EncryptedCredential; enabled: boolean }
 const webhookKey = (id: string) => `notification-webhook:${id}`
+
+/** The documented webhook body (docs/contracts/notifications.md §2.10). Attachments are described, never posted. */
+function webhookPayload(message: OutgoingNotification) {
+  const { id, kind, source, level, title, text, fields, sections, context, time, test, attachments } = message
+  return { version: 2, id, kind, source, level, title, text, ...fields ? { fields } : {}, ...sections ? { sections } : {},
+    context, time, ...test ? { test: true } : {}, ...attachments.length ? { attachments } : {} }
+}
 
 function configured(input: Input, name: string): string {
   const value = input[name]
@@ -20,18 +27,6 @@ export async function notifications(ctx: Context, dataDir: string) {
   const store = ctx.get('mas.storage-core') as Store
   const notifications = ctx.get('mas.notifications') as NotificationService
   const vault = new CredentialVault(dataDir, 'plugin')
-  const legacy = store.list<Target>('notifications').filter(target => target.url)
-  if (legacy.length) {
-    const encrypted = await Promise.all(legacy.map(async target => ({ target, secret: target.secret ?? await vault.seal(webhookKey(target.id), target.url!) })))
-    store.transaction(() => {
-      for (const { target, secret } of encrypted) {
-        const current = store.get<Target>('notifications', target.id)
-        if (!current || current.url !== target.url) continue
-        const { url, ...rest } = current
-        store.put<Target>('notifications', { ...rest, secret })
-      }
-    })
-  }
 
   async function deliver(target: Target, payload: unknown, signal: AbortSignal) {
     try {
@@ -52,26 +47,35 @@ export async function notifications(ctx: Context, dataDir: string) {
     }
   }
 
-  notifications.register(ctx, { id: 'notifications', label: 'Webhook 通知', events: ['task', 'community'], routable: true, async send(message, signal, targetId) {
-    // A named target (tests, or an account's own recipient) is used alone, even if it is switched off for the shared fan-out.
-    const targets = store.list<Target>('notifications').filter(target => message.type === 'test' || targetId
-      ? target.id === targetId : target.enabled && (!target.failureOnly || message.failed)
-        && (message.type !== 'community' || target.community))
-    if (!targets.length) return 'skipped'
-    const outcomes = await Promise.allSettled(targets.map(target => deliver(target, message.payload ?? message, signal)))
-    const failed = outcomes.filter(outcome => outcome.status === 'rejected').length
-    if (failed) throw new NotificationError(`${failed} 个 Webhook 发送失败`)
-    return 'sent'
-  } } as Parameters<NotificationService['register']>[1])
+  const channel: NotificationChannel = {
+    id: 'notifications', label: 'Webhook 通知', capabilities: { format: 'text' },
+    recipient: { label: 'Webhook 目标', source: 'notifications.targets', hint: '选择在 Webhook 通知中配置的目标' },
+    // Only a channel without any target cannot send: a disabled target still serves tests and account recipients that name it.
+    unavailable: () => store.list<Target>('notifications').length ? undefined : '尚未添加 Webhook 目标',
+    async send(message, { signal, recipient }) {
+      // A named target (tests, or an account's own recipient) is used alone, even if it is switched off for the shared fan-out.
+      const targets = store.list<Target>('notifications').filter(target => recipient ? target.id === recipient : target.enabled)
+      if (recipient && !targets.length) throw new NotificationError('Webhook 目标不存在')
+      if (!targets.length) return 'skipped'
+      const payload = webhookPayload(message)
+      const outcomes = await Promise.allSettled(targets.map(target => deliver(target, payload, signal)))
+      const failed = outcomes.filter(outcome => outcome.status === 'rejected')
+      if (failed.length === 1 && targets.length === 1) throw failed[0].reason
+      if (failed.length) throw new NotificationError(`${failed.length} 个 Webhook 发送失败`)
+      return 'sent'
+    },
+  }
+  notifications.register(ctx, channel)
+  // Account forms pick a target from this list; target names are not secret, so the default workspace access applies.
+  ui.optionSource(ctx, 'notifications.targets', { cache: false,
+    resolve: () => store.list<Target>('notifications').map(target => ({ value: target.id, label: target.name })) })
   const components: Component[] = [
     { type: 'table', title: 'Webhook 通知', query: 'notifications.list', columns: [
       { key: 'name', label: '名称' }, { key: 'enabled', label: '启用', toggle: 'notifications.toggle' },
-      { key: 'community', label: '签到汇总', toggle: 'notifications.community' }, { key: 'status', label: '最新发送' },
+      { key: 'status', label: '最新发送' },
     ], rowActions: [{ id: 'notifications.test', label: '测试' }, { id: 'notifications.toggle', label: '切换启用' }] },
     { type: 'form', title: '新增 Webhook', action: 'notifications.add', initial: { name: '新 Webhook' }, fields: [
       { key: 'name', label: '名称', required: true }, { key: 'url', label: 'Webhook URL', kind: 'password', required: true },
-      { key: 'failureOnly', label: '仅失败时发送', kind: 'boolean' },
-      { key: 'community', label: '同时发送游戏社区签到汇总', kind: 'boolean' },
     ] },
   ]
   ctx.inject(['mas.settings'], nested => {
@@ -79,7 +83,7 @@ export async function notifications(ctx: Context, dataDir: string) {
     settings.section(nested, 'notifications', { title: '通知设置', description: '配置任务运行结果的通知方式', aliases: ['/notifications'], pluginId: 'notifications', components })
   })
   ui.panel(ctx, 'notifications', components, { 'notifications.list': () => store.list<Target>('notifications').map(target => ({
-    id: target.id, name: target.name, enabled: Boolean(target.enabled), community: target.community === true,
+    id: target.id, name: target.name, enabled: Boolean(target.enabled),
     status: store.get('notification-results', target.id)?.status,
   })) }, {
     'notifications.add': async input => {
@@ -87,14 +91,13 @@ export async function notifications(ctx: Context, dataDir: string) {
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('请输入有效的 HTTP(S) Webhook')
       const id = randomUUID()
       const secret = await vault.seal(webhookKey(id), url.href)
-      store.put<Target>('notifications', { id, name: configured(input, 'name'), secret, enabled: true,
-        failureOnly: input.failureOnly === true, community: input.community === true })
+      store.put<Target>('notifications', { id, name: configured(input, 'name'), secret, enabled: true })
       return { id }
     },
     'notifications.test': async input => {
       const target = store.get<Target>('notifications', configured(input, 'id'))
       if (!target) throw new Error('Webhook 不存在')
-      await notifications.test('notifications', target.id)
+      return notifications.test('notifications', target.id)
     },
     'notifications.toggle': input => {
       const target = store.get<Target>('notifications', configured(input, 'id'))
@@ -104,12 +107,6 @@ export async function notifications(ctx: Context, dataDir: string) {
       const enabled = value ?? !target.enabled
       store.put('notifications', { ...target, enabled })
       return { enabled }
-    },
-    'notifications.community': input => {
-      const target = store.get<Target>('notifications', configured(input, 'id'))
-      if (!target) throw new Error('Webhook 不存在')
-      if (typeof input.value !== 'boolean') throw new Error('启用状态必须为布尔值')
-      return { enabled: store.put<Target>('notifications', { ...target, community: input.value }).community }
     },
   })
 }
