@@ -9,33 +9,33 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@auto-mas/auto-mas-plugin-notification-webhook@workspace:."
   dependencies:
-    "@auto-mas/plugin-sdk": "npm:0.1.0"
+    "@auto-mas/plugin-sdk": "npm:0.1.7"
     "@types/node": "npm:24.19.2"
     cordis: "npm:4.0.0-rc.13"
     jsonc-parser: "npm:3.3.1"
     schemastery: "npm:3.18.0"
     typescript: "npm:6.0.2"
   peerDependencies:
-    "@auto-mas/plugin-sdk": ~0.1.0
-    "@auto-mas/runtime": ^0.11.1
+    "@auto-mas/plugin-sdk": ~0.1.7
+    "@auto-mas/runtime": ^0.11.6
   peerDependenciesMeta:
     "@auto-mas/runtime":
       optional: true
   languageName: unknown
   linkType: soft
 
-"@auto-mas/plugin-sdk@npm:0.1.0":
-  version: 0.1.0
-  resolution: "@auto-mas/plugin-sdk@npm:0.1.0"
+"@auto-mas/plugin-sdk@npm:0.1.7":
+  version: 0.1.7
+  resolution: "@auto-mas/plugin-sdk@npm:0.1.7"
   dependencies:
     tar: "npm:7.5.23"
   peerDependencies:
-    "@element-plus/icons-vue": 2.3.2
+    "@element-plus/icons-vue": ~2.3.2
     cordis: 4.0.0-rc.13
-    element-plus: 2.14.8
-    monaco-editor: 0.58.0
-    schemastery: 3.18.0
-    vue: 3.5.46
+    element-plus: ~2.14.8
+    monaco-editor: ~0.58.0
+    schemastery: ~3.18.0
+    vue: ~3.5.46
   peerDependenciesMeta:
     "@element-plus/icons-vue":
       optional: true
@@ -45,7 +45,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/cdb08f259e24aa9b9c8c0d709298200648b9a1b8a42c1fd60bf7241c8a37ad58b190b67c315e78593a7d5379eef3ac1fb4b30fe5290b5b73122a0e1937c287cb
+  checksum: 10c0/3fbbd7f27b5316a697947cde99322e1dcef8939f8c5cc8f06db1d98283d2e18cebb6bed553eac4abbec7bd4fb8c673ec2b61a2828aa3f44ead57c0c8f0daadea
   languageName: node
   linkType: hard
 
