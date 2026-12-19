@@ -4,7 +4,11 @@
     "type": "git",
     "url": "git+https://github.com/AUTO-MASC-Project/auto-mas-plugin-notification-webhook.git"
   },
-  "version": "0.3.0",
+  "version": "0.3.1",
+  "author": {
+    "name": "Alirea",
+    "url": "https://github.com/Alirea10"
+  },
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./dist/index.js",
