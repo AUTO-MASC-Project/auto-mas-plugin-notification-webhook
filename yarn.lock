@@ -16,8 +16,8 @@ __metadata:
     schemastery: "npm:3.18.0"
     typescript: "npm:6.0.2"
   peerDependencies:
-    "@auto-mas/plugin-sdk": ~0.1.7
-    "@auto-mas/runtime": ^0.11.6
+    "@auto-mas/plugin-sdk": ~0.2.0
+    "@auto-mas/runtime": ^0.12.0
   peerDependenciesMeta:
     "@auto-mas/runtime":
       optional: true
