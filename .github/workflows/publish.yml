@@ -28,14 +28,14 @@ jobs:
             exit 1
           fi
 
-      - name: 核对宿主依赖范围
+      - name: 核对 npm 依赖声明
         run: |
           node -e '
           const pkg = require("./package.json")
-          const deps = (pkg.autoMas ?? pkg.autoMasc)?.hostDependencies ?? {}
-          const exact = Object.entries(deps).filter(([, range]) => /^v?\d+\.\d+\.\d+$/.test(String(range).trim()))
-          for (const [name, range] of exact) console.error(`${name} 写成了精确版本 ${range}：补丁兼容请改为 ~${range}，确需锁定请写 =${range}`)
-          process.exit(exact.length ? 1 : 0)
+          if (!pkg.peerDependencies?.["@auto-mas/runtime"]) throw Error("请声明 Runtime peer 范围")
+          if ((pkg.autoMas ?? pkg.autoMasc)?.hostDependencies || pkg.bundleDependencies || pkg.bundledDependencies) {
+            throw Error("请用标准 npm 依赖字段声明运行时依赖")
+          }
           '
 
       - name: 安装依赖
