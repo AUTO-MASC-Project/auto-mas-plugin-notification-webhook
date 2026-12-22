@@ -12,12 +12,13 @@ __metadata:
     "@auto-mas/plugin-sdk": "npm:0.2.0"
     "@types/node": "npm:24.19.2"
     cordis: "npm:4.0.0-rc.13"
-    jsonc-parser: "npm:3.3.1"
     schemastery: "npm:3.18.0"
     typescript: "npm:6.0.2"
   peerDependencies:
-    "@auto-mas/plugin-sdk": ~0.2.0
-    "@auto-mas/runtime": ^0.12.0
+    "@auto-mas/plugin-sdk": ~0.4.0
+    "@auto-mas/runtime": ^0.14.0
+    cordis: 4.0.0-rc.13
+    schemastery: ~3.18.0
   peerDependenciesMeta:
     "@auto-mas/runtime":
       optional: true
@@ -111,13 +112,6 @@ __metadata:
   version: 1.8.1
   resolution: "cosmokit@npm:1.8.1"
   checksum: 10c0/56b0294572efc7793d5854b0022243fab9899d0ab6ce7da873839572b4dc8c6d3ba8d6ff5b61231dca2e9d821af73a2be5d502d9ea52af2671374711a93620aa
-  languageName: node
-  linkType: hard
-
-"jsonc-parser@npm:3.3.1":
-  version: 3.3.1
-  resolution: "jsonc-parser@npm:3.3.1"
-  checksum: 10c0/269c3ae0a0e4f907a914bf334306c384aabb9929bd8c99f909275ebd5c2d3bc70b9bcd119ad794f339dec9f24b6a4ee9cd5a8ab2e6435e730ad4075388fc2ab6
   languageName: node
   linkType: hard
 
