@@ -4,7 +4,7 @@
     "type": "git",
     "url": "git+https://github.com/AUTO-MASC-Project/auto-mas-plugin-notification-webhook.git"
   },
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./dist/index.js",
@@ -40,8 +40,8 @@
     "abi": 1
   },
   "peerDependencies": {
-    "@auto-mas/plugin-sdk": "~0.3.0",
-    "@auto-mas/runtime": "^0.13.0",
+    "@auto-mas/plugin-sdk": "~0.4.0",
+    "@auto-mas/runtime": "^0.14.0",
     "cordis": "4.0.0-rc.13",
     "schemastery": "~3.18.0"
   },
