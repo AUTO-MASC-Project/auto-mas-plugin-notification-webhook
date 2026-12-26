@@ -64,15 +64,16 @@ function configured(input: Input, name: string): string {
 export async function notifications(ctx: Context, dataDir: string) {
   const ui = ctx.get('mas.ui') as UiRegistry
   const database = ctx.get('mas.database') as MasDatabase
-  const targets = await database.mirror('notifications')
-  const results = await database.mirror('notification-results').catch(error => {
-    targets.dispose()
-    throw error
-  })
-  ctx.effect(() => () => {
-    targets.dispose()
-    results.dispose()
-  })
+  // 释放动作在读取之前就登记，启动途中停用插件时镜像照样归还。
+  function mirrored<K extends 'notifications' | 'notification-results'>(collection: K) {
+    let opening: Promise<{ dispose(): void }> | undefined
+    ctx.effect(() => async () => { await opening?.then(mirror => mirror.dispose(), () => {}) })
+    const loading = database.mirror(collection)
+    opening = loading
+    return loading
+  }
+  const targets = await mirrored('notifications')
+  const results = await mirrored('notification-results')
   const notifications = ctx.get('mas.notifications') as NotificationService
   const vault = new CredentialVault(dataDir, 'plugin')
 
