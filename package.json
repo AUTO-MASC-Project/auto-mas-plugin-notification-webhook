@@ -30,7 +30,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "AUTO-MAS notifications Cordis component",
+  "description": "MASzuran notifications Cordis component",
   "mas": {
     "hidden": false,
     "category": "notification",
