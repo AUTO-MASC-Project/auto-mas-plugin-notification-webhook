@@ -9,7 +9,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@auto-mas/auto-mas-plugin-notification-webhook@workspace:."
   dependencies:
-    "@auto-mas/plugin-sdk": "npm:0.4.0"
+    "@auto-mas/plugin-sdk": "npm:0.5.0"
     "@types/node": "npm:24.19.2"
     cordis: "npm:4.0.0-rc.13"
     schemastery: "npm:3.18.0"
@@ -25,9 +25,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@auto-mas/plugin-sdk@npm:0.4.0":
-  version: 0.4.0
-  resolution: "@auto-mas/plugin-sdk@npm:0.4.0"
+"@auto-mas/plugin-sdk@npm:0.5.0":
+  version: 0.5.0
+  resolution: "@auto-mas/plugin-sdk@npm:0.5.0"
   dependencies:
     tar: "npm:7.5.23"
     unzipper: "npm:0.12.5"
@@ -47,7 +47,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/1fb4a2fef3572435bca890cba3e5762ebaab0c389bac9bc56ac7fed879283bb7b788ff8053bd6b9b80fb6a1127a2925e82099319eee3ef4fd574e7afc69b802e
+  checksum: 10c0/d80d125067dddc6d41cfe2a4b2d48670c399d2c0f979eb4a2e58a3c24b108e29c0c022edf7d773330a22b6ed5fd2d0dcc07a83a32779ada4383b44ebf43f4290
   languageName: node
   linkType: hard
 
