@@ -12,6 +12,6 @@
 
   可用的占位符有 `{title}`、`{content}`、`{body}`、`{fields}`、`{sections}`、`{field:名称}`、`{level}`、`{kind}`、`{source}`、`{script}`、`{account}`、`{queue}`、`{datetime}`、`{date}` 和 `{time}`。模板不加密保存，不要写入密钥。
 
-在本仓运行 `corepack yarn install --immutable`、`corepack yarn typecheck` 和 `corepack yarn build`。将本仓作为 `notifications` 的官方开发工作区登记到 MASuzuran，即可在「插件配置 → 加载插件」中使用。
+在本仓运行 `corepack yarn install --immutable`、`corepack yarn typecheck` 和 `corepack yarn build`。将本仓作为 `notifications` 的官方开发工作区登记到 MASuzuran，即可在「插件管理 → 加载插件」中使用。
 
 源码取自 [AUTO-MAS-Cordis-Notifications](https://github.com/AUTO-MAS-Project/AUTO-MAS-Cordis-Notifications/tree/1db34a4e6a8738d46ce611d0870ac6d4ad7ca10d/plugins/notifications)，本仓独立维护。
