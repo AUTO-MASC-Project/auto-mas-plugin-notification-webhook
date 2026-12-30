@@ -56,7 +56,7 @@
     "prepack": "node build.mjs"
   },
   "devDependencies": {
-    "@auto-mas/plugin-sdk": "0.5.0",
+    "@auto-mas/plugin-sdk": "0.5.1",
     "@types/node": "24.19.2",
     "cordis": "4.0.0-rc.13",
     "schemastery": "3.18.0",
