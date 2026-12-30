@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { type Context } from 'cordis'
 import type { MasDatabase, Row } from '@auto-mas/plugin-sdk/server/database'
+import { network } from '@auto-mas/plugin-sdk/server/network'
 import type { SettingsService } from '@auto-mas/plugin-sdk/server/settings'
 import { type Component, type Input, type Page, UiRegistry } from '@auto-mas/plugin-sdk/server/ui'
 import { fillJsonTemplate, parseJsonTemplate, templateValues } from '@auto-mas/plugin-sdk/server/notifications/channel'
@@ -76,6 +77,7 @@ export async function notifications(ctx: Context, dataDir: string) {
   const results = await mirrored('notification-results')
   const notifications = ctx.get('mas.notifications') as NotificationService
   const vault = new CredentialVault(dataDir, 'plugin')
+  const { fetch } = network(ctx)
 
   /** The latest status is informational: failing to save it does not change the delivery outcome. */
   async function record(result: Result) {
