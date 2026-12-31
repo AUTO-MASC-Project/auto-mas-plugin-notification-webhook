@@ -161,7 +161,7 @@ export async function notifications(ctx: Context, dataDir: string) {
       { key: 'name', label: '名称' }, { key: 'enabled', label: '启用', toggle: 'notifications.toggle' },
       { key: 'format', label: '内容' }, { key: 'status', label: '最新发送' },
     ], rowActions: [{ id: 'notifications.test', label: '测试' }, { href: `${targetPath}/{id}/edit`, label: '编辑' }, { id: 'notifications.remove', label: '删除', confirm: '删除这个 Webhook？它的推送规则不再生效，选了它的账号接收方也收不到通知。' }] },
-    { type: 'form', title: '新增 Webhook', action: 'notifications.add', initial: { name: '新 Webhook' }, fields: [
+    { type: 'form', dialog: true, title: '新增 Webhook', action: 'notifications.add', submitLabel: '新增', initial: { name: '新 Webhook' }, fields: [
       { key: 'name', label: '名称', required: true }, { key: 'url', label: 'Webhook URL', kind: 'password', required: true }, templateField,
     ] },
   ]
