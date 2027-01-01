@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { type Context } from 'cordis'
+import { errorText } from '@auto-mas/plugin-sdk/server/logging'
 import type { MasDatabase, Row } from '@auto-mas/plugin-sdk/server/database'
 import { network } from '@auto-mas/plugin-sdk/server/network'
 import type { SettingsService } from '@auto-mas/plugin-sdk/server/settings'
@@ -81,7 +82,7 @@ export async function notifications(ctx: Context, dataDir: string) {
 
   /** The latest status is informational: failing to save it does not change the delivery outcome. */
   async function record(result: Result) {
-    await database.put('notification-results', result).catch(error => ctx.logger.warn('无法保存 Webhook 发送状态', error))
+    await database.put('notification-results', result).catch(error => ctx.logger('notifications').warn('无法保存 Webhook 发送状态：%s', errorText(error)))
   }
 
   async function deliver(target: Target, message: OutgoingNotification, signal: AbortSignal) {
@@ -118,6 +119,10 @@ export async function notifications(ctx: Context, dataDir: string) {
       const outcomes = await Promise.allSettled(selected.map(target => deliver(target, message, signal)))
       const failed = outcomes.filter(outcome => outcome.status === 'rejected')
       if (failed.length === 1 && selected.length === 1) throw failed[0].reason
+      // 合并成一条错误后看不出是哪个目标，原因先逐个记下。
+      for (const [index, outcome] of outcomes.entries()) {
+        if (outcome.status === 'rejected') ctx.logger('notifications').warn('Webhook「%s」发送失败：%s', selected[index].name, deliveryError(outcome.reason))
+      }
       if (failed.length) throw new NotificationError(`${failed.length} 个 Webhook 发送失败`)
       return 'sent'
     },
@@ -145,7 +150,7 @@ export async function notifications(ctx: Context, dataDir: string) {
       if (enabled.has(id)) continue
       channels.delete(id)
       // The channel is gone at once; only its unfinished deliveries are waited for.
-      void remove().catch(error => ctx.logger.warn('无法注销 Webhook 通知渠道', error))
+      void remove().catch(error => ctx.logger('notifications').warn('无法注销 Webhook 通知渠道：%s', errorText(error)))
     }
     for (const id of enabled) if (!channels.has(id)) addChannel(id)
   }
